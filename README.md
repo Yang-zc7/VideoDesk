@@ -4,7 +4,7 @@
 
 <p align="center"><strong>简体中文</strong>　·　<a href="README.en.md">English</a></p>
 
-<p align="center">一款 Windows 桌面下载工具。粘贴链接或分享文案，按需保存视频、原始音频或 MP3。</p>
+<p align="center">在 Windows 上粘贴 B 站、YouTube 等平台的视频链接，保存视频、原始音频或 MP3。</p>
 
 <p align="center">
   <strong><a href="https://github.com/Yang-zc7/VideoDesk/releases/latest/download/VideoDesk-Windows-x64.zip">下载 Windows 64 位版</a></strong>
@@ -13,6 +13,41 @@
   · <a href="https://github.com/Yang-zc7/VideoDesk/issues">反馈问题</a>
 </p>
 
+
+## 哪些平台的链接可以用？
+
+在手机 App 里点「分享 → 复制链接」，或复制浏览器里单个视频的网址。分享文案里带有网址也可以直接粘贴。
+
+| 平台或来源 | 建议粘贴的链接 | 实测情况 |
+| --- | --- | --- |
+| **哔哩哔哩（B 站）** | BV、av 视频页，也可尝试 `b23.tv` 短链 | ✅ 公开 BV 视频下载成功，已核对画面和声音 |
+| **YouTube** | 单个视频的 `youtube.com/watch` 页面 | ✅ 公开样例已完整下载 360p 视频 |
+| **视频文件直链** | 直接指向媒体文件的网址，如 MP4、M4V | ✅ Blender 官方 M4V 样例已保存为视频、原始音频和 MP3 |
+| **小红书** | 公开的视频笔记页 | 🟡 引擎有解析器，尚未实测 |
+| **微博** | 含视频的公开微博或视频详情页 | 🟡 引擎有解析器，尚未实测 |
+| **西瓜视频** | 单个视频的播放页 | 🟡 引擎有解析器，尚未实测 |
+| **抖音** | `douyin.com/video/…` 作品页 | ⚠️ 测试样例返回 403，未能解析，可能需要访客 Cookie |
+| **快手** | 单个作品的分享页 | ⚪ 随附引擎没有快手专用解析器，暂不保证可用 |
+
+<details>
+<summary>更多平台：TikTok、Instagram、X、腾讯视频、优酷、AcFun 等</summary>
+
+以下平台在 v1.0.7 随附的 yt-dlp 引擎中有对应解析器，拾光尚未逐站验证下载。建议先用单个公开作品的完整网页地址试解析。
+
+| 平台 | 建议粘贴的链接 |
+| --- | --- |
+| TikTok | 单个公开视频的分享链接 |
+| Instagram | 公开 Reel 或视频帖的链接 |
+| X（Twitter）、Facebook | 含视频的公开帖子链接 |
+| 腾讯视频、优酷、AcFun | 单个免费视频的播放页 |
+| Vimeo、Dailymotion、Niconico | 公开的视频详情页 |
+| Twitch | 已结束的录像页面，不支持正在进行的直播 |
+
+</details>
+
+✅ 表示[历史测试中有样例成功](docs/测试与平台状态.md#真实公开链接)。网站改版、网络和访问权限会影响结果。360p 是测试所选画质，实际可选画质以解析结果为准。拾光不提供登录、会员或 DRM 限制的绕过功能。
+
+## 界面预览
 
 ![拾光视频下载器主界面，包含链接输入框、三种保存模式和下载队列](docs/screenshots/home.png)
 

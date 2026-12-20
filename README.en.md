@@ -4,7 +4,7 @@
 
 <p align="center"><a href="README.md">简体中文</a>　·　<strong>English</strong></p>
 
-<p align="center">A Windows desktop app for saving video, original audio, or MP3 files from a link or a shared message.</p>
+<p align="center">Save video, original audio or MP3 files on Windows from Bilibili, YouTube and other video links.</p>
 
 <p align="center">
   <strong><a href="https://github.com/Yang-zc7/VideoDesk/releases/latest/download/VideoDesk-Windows-x64.zip">Download for Windows x64</a></strong>
@@ -14,6 +14,41 @@
 </p>
 
 
+
+## Which sites can I use?
+
+Choose **Share → Copy link** in a mobile app, or copy the address of a single video from a browser. You can also paste a shared message containing a URL.
+
+| Platform or source | What to paste | Test results |
+| --- | --- | --- |
+| **Bilibili** | A BV or av video page. You can also try a `b23.tv` short link. | ✅ A public BV video downloaded with both video and audio tracks. |
+| **YouTube** | A single `youtube.com/watch` page | ✅ A public sample downloaded in full at 360p. |
+| **Direct media links** | A URL pointing to a file such as MP4 or M4V | ✅ A Blender M4V sample worked in all three modes, including MP3. |
+| **Xiaohongshu (RedNote)** | A public video post | 🟡 Extractor included. Downloads untested. |
+| **Weibo** | A public post with a video or a video detail page | 🟡 Extractor included. Downloads untested. |
+| **Xigua Video** | An individual video page | 🟡 Extractor included. Downloads untested. |
+| **Douyin** | A `douyin.com/video/…` page | ⚠️ The sample returned HTTP 403 during parsing. A visitor cookie may be required. |
+| **Kuaishou** | A link to an individual post | ⚪ No dedicated extractor in the bundled engine. Support is uncertain. |
+
+<details>
+<summary>More sites including TikTok, Instagram, X, Tencent Video, Youku and AcFun</summary>
+
+The yt-dlp version bundled with VideoDesk v1.0.7 includes extractors for the sites below. Downloads have not been verified in VideoDesk. Try the full URL of one public video first.
+
+| Platform | What to paste |
+| --- | --- |
+| TikTok | A link to one public video |
+| Instagram | A public Reel or video post |
+| X (Twitter), Facebook | A public post containing a video |
+| Tencent Video, Youku, AcFun | An individual, freely accessible video page |
+| Vimeo, Dailymotion, Niconico | A public video page |
+| Twitch | A recorded broadcast. Live streams are unsupported. |
+
+</details>
+
+✅ means a sample worked in [earlier tests documented in Chinese](docs/测试与平台状态.md#真实公开链接). Site changes, network conditions and permissions can affect results. The 360p examples reflect the quality selected for testing. Available resolutions depend on the source. VideoDesk does not bypass sign-in, subscription or DRM restrictions.
+
+## Interface preview
 
 ![VideoDesk home screen with the link field, three output modes and the download queue](docs/screenshots/home.png)
 
