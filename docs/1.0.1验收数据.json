@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-11",
+  "version": "1.0.1",
+  "automated_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "32",
+    "time": "69.503",
+    "timestamp": "2026-12-11T22:58:33.285120+08:00",
+    "hostname": "Windows"
+  },
+  "icon": {
+    "version": "1.0.1",
+    "exe": "VideoDesk/VideoDesk.exe",
+    "exe_sha256": "5959ac33ebc879ef813dca8c7d8718ebe100aeb8de2ce7552249f4fdba1f4397",
+    "approved_ico_sha256": "3cf2bf90446c2f58f88899f1428b4bf7f9364e2eadb7686cb94185e8e7ec4e67",
+    "pe_icon_frames_match": true,
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      40,
+      48,
+      64,
+      128,
+      256
+    ],
+    "runtime_asset_matches": true
+  },
+  "fresh_source_startup": {
+    "ProcessId": 41092,
+    "Title": "拾光视频下载器",
+    "Responding": true,
+    "PreparedTools": 4
+  },
+  "packaged_startup": {
+    "Version": "1.0.1",
+    "ProcessId": 5824,
+    "Title": "拾光视频下载器",
+    "Responding": true,
+    "Modules": [
+      "VideoDesk/_internal/python313.dll",
+      "VideoDesk/_internal/PySide6/Qt6Widgets.dll"
+    ],
+    "PathLimitedToWindows": true,
+    "DesktopClickTest": false
+  },
+  "real_download": {
+    "version": "1.0.1",
+    "test_kind": "真实公开链接，使用新包随附工具；不是桌面点击操作",
+    "url": "https://download.blender.org/peach/trailer/trailer_iphone.m4v",
+    "file": "公开影片.mp4",
+    "bytes": 3897327,
+    "streams": [
+      [
+        "audio",
+        "aac"
+      ],
+      [
+        "video",
+        "h264"
+      ]
+    ],
+    "duration": "33.023333",
+    "full_decode_ok": true
+  },
+  "desktop_click_test": false,
+  "desktop_click_limitation": "本轮 Computer Use native pipe 不可用，未进行新包鼠标点击下载和任务栏视觉检查。"
+}

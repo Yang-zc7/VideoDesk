@@ -1,0 +1,50 @@
+{
+  "version": "1.0.1-huashu.1",
+  "kind": "Qt offscreen 控件点击 + 真实公开网络下载，不是打包 EXE 人工桌面点击",
+  "source": "Blender Foundation Big Buck Bunny (CC BY 3.0)",
+  "downloads": [
+    {
+      "mode": "video",
+      "file": "trailer_iphone.mp4",
+      "bytes": 3897327,
+      "streams": [
+        [
+          "audio",
+          "aac"
+        ],
+        [
+          "video",
+          "h264"
+        ]
+      ],
+      "full_decode_ok": true
+    },
+    {
+      "mode": "audio",
+      "file": "trailer_iphone.m4a",
+      "bytes": 533087,
+      "streams": [
+        [
+          "audio",
+          "aac"
+        ]
+      ],
+      "full_decode_ok": true
+    },
+    {
+      "mode": "mp3",
+      "file": "trailer_iphone.mp3",
+      "bytes": 929314,
+      "streams": [
+        [
+          "audio",
+          "mp3"
+        ]
+      ],
+      "full_decode_ok": true
+    }
+  ],
+  "passed": true,
+  "event_loop_ticks": 1357,
+  "max_tick_gap_seconds": 0.4234354999998686
+}

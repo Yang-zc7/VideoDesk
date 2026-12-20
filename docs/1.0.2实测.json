@@ -1,0 +1,39 @@
+{
+  "BV1WLCZz8EBR": {
+    "parsed": true,
+    "seconds": 4.22,
+    "direct": true,
+    "notice": "解析成功。请选择视频或音频，再加入队列。",
+    "log": "B 站解析使用IPv4 直连。\n",
+    "title": "GPT-6.3 Astra 15分钟制作！ 太夸张了！",
+    "formats": 15,
+    "heights": [
+      900,
+      600,
+      400,
+      300
+    ]
+  },
+  "BV15z4y1U7HS": {
+    "parsed": true,
+    "seconds": 4.1,
+    "direct": true,
+    "notice": "解析成功。请选择视频或音频，再加入队列。",
+    "log": "B 站解析使用IPv4 直连。\n",
+    "title": "【动画短片】大雄兔 / Big Buck Bunny【4K 60fps】",
+    "formats": 7,
+    "heights": [
+      1080,
+      720,
+      480,
+      360
+    ],
+    "state": "完成",
+    "download_direct": true,
+    "bytes": 41363235,
+    "streams": [
+      "h264",
+      "aac"
+    ]
+  }
+}

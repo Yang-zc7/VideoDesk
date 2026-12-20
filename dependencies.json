@@ -1,0 +1,26 @@
+[
+  {
+    "name": "yt-dlp",
+    "version": "2026.12.06",
+    "source": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe",
+    "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5",
+    "checksum_source": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/SHA2-256SUMS",
+    "license": "Unlicense project; third-party components: licenses/yt-dlp-THIRD_PARTY_LICENSES.txt"
+  },
+  {
+    "name": "Deno",
+    "version": "v2.9.9",
+    "source": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip",
+    "sha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade",
+    "checksum_source": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip.sha256sum",
+    "license": "MIT; bundled third party notices"
+  },
+  {
+    "name": "FFmpeg / FFprobe",
+    "version": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "source": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
+    "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+    "checksum_source": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip.sha256",
+    "license": "GPL-3.0-or-later, Gyan essentials build; corresponding source and build configuration in source notes"
+  }
+]

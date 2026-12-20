@@ -1,0 +1,111 @@
+[
+  {
+    "file": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film.mp4",
+    "bytes": 50910780,
+    "duration": "634.624000",
+    "streams": [
+      {
+        "codec_type": "video",
+        "codec_name": "h264",
+        "width": 640,
+        "height": 360,
+        "sample_rate": null,
+        "channels": null
+      },
+      {
+        "codec_type": "audio",
+        "codec_name": "aac",
+        "width": null,
+        "height": null,
+        "sample_rate": "48000",
+        "channels": 6
+      }
+    ],
+    "full_decode_ok": true,
+    "decode_errors": ""
+  },
+  {
+    "file": "trailer_iphone.m4a",
+    "bytes": 533087,
+    "duration": "33.023333",
+    "streams": [
+      {
+        "codec_type": "audio",
+        "codec_name": "aac",
+        "width": null,
+        "height": null,
+        "sample_rate": "44100",
+        "channels": 2
+      }
+    ],
+    "full_decode_ok": true,
+    "decode_errors": ""
+  },
+  {
+    "file": "trailer_iphone.mp3",
+    "bytes": 929314,
+    "duration": "33.023333",
+    "streams": [
+      {
+        "codec_type": "audio",
+        "codec_name": "mp3",
+        "width": null,
+        "height": null,
+        "sample_rate": "44100",
+        "channels": 2
+      }
+    ],
+    "full_decode_ok": true,
+    "decode_errors": ""
+  },
+  {
+    "file": "trailer_iphone.mp4",
+    "bytes": 3897327,
+    "duration": "33.023333",
+    "streams": [
+      {
+        "codec_type": "audio",
+        "codec_name": "aac",
+        "width": null,
+        "height": null,
+        "sample_rate": "44100",
+        "channels": 2
+      },
+      {
+        "codec_type": "video",
+        "codec_name": "h264",
+        "width": 480,
+        "height": 270,
+        "sample_rate": null,
+        "channels": null
+      }
+    ],
+    "full_decode_ok": true,
+    "decode_errors": ""
+  },
+  {
+    "file": "公开电影.mp4",
+    "bytes": 41363235,
+    "duration": "634.533000",
+    "streams": [
+      {
+        "codec_type": "video",
+        "codec_name": "h264",
+        "width": 640,
+        "height": 360,
+        "sample_rate": null,
+        "channels": null
+      },
+      {
+        "codec_type": "audio",
+        "codec_name": "aac",
+        "width": null,
+        "height": null,
+        "sample_rate": "48000",
+        "channels": 2
+      }
+    ],
+    "full_decode_ok": true,
+    "decode_errors": ""
+  }
+]
