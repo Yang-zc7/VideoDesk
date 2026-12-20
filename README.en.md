@@ -13,8 +13,7 @@
   · <a href="https://github.com/Yang-zc7/VideoDesk/issues">Report an issue</a>
 </p>
 
-> [!WARNING]
-> **Missing fragments in v1.0.7** — Retrying the same task can leave gaps in the video even if the app reports success. Once the source is available again, **parse the link again and add a new task**. Check the duration and playback. This supersedes the retry advice in the bundled guide.
+
 
 ![VideoDesk home screen with the link field, three output modes and the download queue](docs/screenshots/home.png)
 
