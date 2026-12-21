@@ -195,6 +195,7 @@ def test_real_2k_4k_selection_and_output(window, media_server):
     parse(app, w, url + "/uhd.mpd")
     buttons = w.quality.group.buttons()
     assert [b.text() for b in buttons] == ["最佳可用", "4K (mp4)", "2K (mp4)"]
+    assert w.quality.resolved() == w.quality.options[1]
     tasks = []
     for b in buttons[1:]:
         b.click()
@@ -233,8 +234,10 @@ def test_missing_fragment_fails_then_recovers_all_frames(window, media_server):
         assert not list(Path(task.directory).glob("*.mp4"))
     finally:
         handler.missing_segment = False
+    failed_stage = task.stage
     w.tree.setCurrentItem(task.item)
     w.retry_selected()
+    assert task.stage != failed_stage
     spin(app, lambda: task.state in ("完成", "失败"))
     assert task.state == "完成", task.logs
     probe = subprocess.check_output([str(bundled("ffprobe.exe")), "-v", "error", "-count_frames",

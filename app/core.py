@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 APP_NAME = "拾光视频下载器"
-VERSION = "1.0.7"
+VERSION = "1.0.8"
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 DATA = Path(os.environ.get("VIDEODESK_DATA", str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VideoDesk")))
 
@@ -109,6 +109,12 @@ def transient_download_error(log: str) -> bool:
 _MISSING_FRAGMENT = re.compile(r"fragment\s+\d+\s+(?:not found|missing)|skipping fragment|fragment[^\n]*unable to continue", re.I)
 
 
+def missing_fragment(log: str) -> bool:
+    t = last_error(log).lower()
+    return bool(_MISSING_FRAGMENT.search(log)) or (
+        "[download] got error: http error 404" in t and "giving up after" in t)
+
+
 def explain(message: str) -> str:
     t = last_error(message).lower()
     if _MISSING_FRAGMENT.search(t):
@@ -178,6 +184,13 @@ class Quality:
         return f"实际画面 {size}，包含声音。" if self.mp4 else f"实际画面 {size}，按编码选择封装格式。"
 
 
+def video_candidate(f: dict) -> bool:
+    # Some MP4/HLS extractors report dimensions but omit the codec fields.
+    if f.get("vcodec") is not None:
+        return f["vcodec"] != "none"
+    return f.get("ext") in ("mp4", "webm", "m4v", "mov", "mkv", "flv") and bool(f.get("height"))
+
+
 def quality_options(info: dict) -> list[Quality]:
     formats = [f for f in info.get("formats") or [] if not f.get("has_drm")]
     audio = [f for f in formats if f.get("vcodec") == "none" and f.get("acodec") not in (None, "none")]
@@ -185,7 +198,7 @@ def quality_options(info: dict) -> list[Quality]:
     choices = {}
     for f in formats:
         height = f.get("height")
-        if not isinstance(height, int) or height <= 0 or f.get("vcodec") in (None, "none"):
+        if not isinstance(height, int) or height <= 0 or not video_candidate(f):
             continue
         separate = f.get("acodec") == "none"
         if separate and not audio:
@@ -200,7 +213,8 @@ def quality_options(info: dict) -> list[Quality]:
         if key not in choices or (height, width or 0, mp4) > (
                 choices[key].height, choices[key].width or 0, choices[key].mp4):
             choices[key] = choice
-    return sorted(choices.values(), key=lambda c: (c.height, c.tier or 0), reverse=True)
+    return sorted(choices.values(), key=lambda c: (
+        min(c.width or c.height, c.height), c.tier or 0, (c.width or 0) * c.height), reverse=True)
 
 
 def video_selector(choice: Quality | None = None) -> str:
@@ -236,7 +250,7 @@ def estimate_sizes(info: dict, mode: str, choice: Quality | None):
     """
     formats = [f for f in info.get("formats") or [] if not f.get("has_drm")]
     audio = [f for f in formats if f.get("vcodec") == "none" and f.get("acodec") not in (None, "none")]
-    video = [f for f in formats if f.get("vcodec") not in (None, "none")]
+    video = [f for f in formats if video_candidate(f)]
 
     def size(f):
         for key in ("filesize", "filesize_approx"):
@@ -275,7 +289,7 @@ def estimate_sizes(info: dict, mode: str, choice: Quality | None):
         if v and a:
             return v + a, 2 * (v + a) + RESERVE
         return None, None
-    combined = [f for f in video if f.get("acodec") not in ("none", None)]
+    combined = [f for f in video if f.get("acodec") != "none"]
     if combined and (n := size(combined[-1])):
         remux = combined[-1].get("ext") in ("mov", "flv", "webm", "ogg")
         return n, n * (2 if remux else 1) + RESERVE
@@ -287,7 +301,7 @@ def workspace_bytes(info: dict, mode: str, choice: Quality | None) -> int:
     reserve = RESERVE
     formats = [f for f in info.get("formats") or [] if not f.get("has_drm")]
     audio = [f for f in formats if f.get("vcodec") == "none" and f.get("acodec") not in ("none", None)]
-    videos = [f for f in formats if f.get("vcodec") not in ("none", None)]
+    videos = [f for f in formats if video_candidate(f)]
     if choice:
         videos = [f for f in videos if f.get("height") == choice.height
                   and (not choice.width or f.get("width") == choice.width)
@@ -318,6 +332,8 @@ def summarize(info: dict) -> dict:
         raise ValueError("第一版暂不下载正在进行的直播，请使用已发布的视频。")
     if not info.get("formats") and not info.get("url"):
         raise ValueError("没有获取到可下载的视频格式。")
+    if info.get("formats") and all(f.get("acodec") == "none" for f in info["formats"]):
+        raise ValueError("来源只返回了无声画面，缺少音轨，无法保存完整视频或音频。")
     return {k: info.get(k) for k in ("id", "title", "uploader", "creator", "duration", "extractor", "webpage_url", "thumbnail", "formats")}
 
 

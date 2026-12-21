@@ -142,7 +142,7 @@ class SpaceLine(QWidget):
         if w.info is None:
             return
         mode = w.mode.currentData()
-        size, self.needed = estimate_sizes(w.info, mode, w.quality.currentData())
+        size, self.needed = estimate_sizes(w.info, mode, w.quality.resolved() if mode == "video" else None)
         self.values[0].setText(display_bytes(size))
         self.values[1].setText(display_bytes(self.needed))
         self.show_free(self.path, self.free)
@@ -199,9 +199,15 @@ class QualityButtons(QWidget):
         i = self.group.checkedId()
         return self.options[i] if i >= 0 else None
 
+    def resolved(self):
+        return self.currentData() or (self.options[1] if len(self.options) > 1 else None)
+
     def show_detail(self):
-        choice = self.currentData()
-        self.note.setText(choice.detail if choice else "包含画面和声音，自动选择最高可用画质。")
+        choice = self.resolved()
+        if choice and self.group.checkedId() == 0:
+            self.note.setText(f"最佳可用 · 来源标注 {choice.name}　{choice.detail.replace('实际画面', '预计画面')}")
+        else:
+            self.note.setText(choice.detail if choice else "来源未提供可选分辨率，将由下载引擎自动选择。")
 
 
 class CenteredScroll(QScrollArea):

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 from app.core import (APP_NAME, VERSION, DATA, ROOT, links, safe_name, redact, explain, video_selector,
     Quality, quality_options, summarize, read_json, atomic_json, bundled, dependencies, engine_args, publish_file,
     check_streams, task_key, bili_video_url, route_args, route_failure, workspace_bytes,
-    transient_download_error, VIDEO_SORT)
+    transient_download_error, missing_fragment, VIDEO_SORT)
 from app.process import Process
 from app.motion import PressButton
 from app.updater import EngineUpdate
@@ -35,6 +35,7 @@ class Task:
     directory: str
     identity: str
     direct: bool = False
+    automatic: bool = False
     uid: str = field(default_factory=lambda: uuid.uuid4().hex)
     state: str = "等待"
     logs: str = ""
@@ -323,7 +324,7 @@ class Window(QMainWindow):
             return
         directory = Path(self.directory.text()).expanduser()
         mode = self.mode.currentData()
-        quality = self.quality.currentData() if mode == "video" else None
+        quality = self.quality.resolved() if mode == "video" else None
         required = workspace_bytes(self.info, mode, quality)
         try:
             directory.mkdir(parents=True, exist_ok=True)
@@ -343,7 +344,8 @@ class Window(QMainWindow):
             self.say("相同下载任务已在队列中，无需重复添加。")
             return
         task = Task(self.info.get("title") or "未命名视频", self.parsed_url, mode, quality, directory, key,
-                    direct=self.parse_direct, required_space=required)
+                    direct=self.parse_direct, required_space=required,
+                    automatic=mode == "video" and self.quality.currentData() is None)
         task.stage = str(Path(directory) / ".videodesk-temp" / task.uid)
         task.item = QTreeWidgetItem([task.title, {"video": "完整视频", "audio": "原始音频", "mp3": "MP3"}[mode], "等待", "", "", ""])
         task.item.setData(0, Qt.ItemDataRole.UserRole, task.uid)
@@ -391,7 +393,7 @@ class Window(QMainWindow):
         try:
             Path(task.stage).mkdir(parents=True, exist_ok=True)
             check_space(task.directory, task.required_space, task.stage)
-            atomic_json(Path(task.stage) / "owner.json", {"application": "VideoDesk", "id": task.uid})
+            atomic_json(Path(task.stage) / "owner.json", {"application": "VideoDesk", "id": Path(task.stage).name})
         except ValueError as e:
             self.fail_task(str(e))
             return
@@ -517,13 +519,20 @@ class Window(QMainWindow):
                 raise ValueError("最终文件校验失败：" + redact(self.probe_output))
             probe = json.loads(self.probe_output)
             check_streams(probe, task.mode)
-            if task.quality:
+            detail = ""
+            if task.mode == "video":
+                stream = next(s for s in probe["streams"] if s.get("codec_type") == "video"
+                              and not s.get("disposition", {}).get("attached_pic"))
+                width, height = stream.get("width"), stream.get("height")
+                if not width or not height:
+                    raise ValueError("无法确认成品分辨率。")
+                detail = f"实际 {width} × {height}。"
                 choice = task.quality
-                if not any(s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")
-                           and s.get("height") == choice.height and (not choice.width or s.get("width") == choice.width)
-                           for s in probe["streams"]):
-                    raise ValueError("文件分辨率与所选画质不符，请重新解析。")
-                if choice.mp4 and (Path(task.final).suffix.lower() != ".mp4" or
+                if choice and (height != choice.height or (choice.width and width != choice.width)):
+                    if not task.automatic:
+                        raise ValueError(detail + "与所选画质不符，请重新解析。")
+                    detail = f"来源标注 {choice.name}，" + detail
+                if choice and choice.mp4 and (Path(task.final).suffix.lower() != ".mp4" or
                                    "mp4" not in probe.get("format", {}).get("format_name", "").split(",")):
                     raise ValueError("输出格式与所选 MP4 不符，请重新解析。")
             result = publish_file(Path(task.final), Path(task.directory), task.title)
@@ -535,7 +544,7 @@ class Window(QMainWindow):
             shutil.rmtree(task.stage)
         except OSError:
             self.append_log(task, "文件已保存，但临时目录清理失败，可在设置中清理。")
-        self.finish_task("完成", f"已保存（{Path(task.final).suffix[1:].upper()}）：" + task.final)
+        self.finish_task("完成", detail + f"已保存（{Path(task.final).suffix[1:].upper()}）：" + task.final)
 
     def fail_task(self, reason, detail=""):
         if self.active:
@@ -594,7 +603,12 @@ class Window(QMainWindow):
             self.set_state(task, "等待")
             task.bar.setFormat("%p%")
             task.bar.setValue(0)
-            self.append_log(task, "用户重试：复用可用的临时文件。")
+            if missing_fragment(task.attempt_log):
+                # A concurrent fragment failure can leave an invalid resume offset.
+                task.stage = str(Path(task.directory) / ".videodesk-temp" / uuid.uuid4().hex)
+                self.append_log(task, "上次分片缺失，已换用新临时目录重新下载。")
+            else:
+                self.append_log(task, "用户重试：复用可用的临时文件。")
             QTimer.singleShot(0, self.start_next)
 
     def show_logs(self):

@@ -49,6 +49,26 @@ def test_formats_are_real():
         assert "+ba" in branch or "[acodec!=none]" in branch or "[acodec!=?none]" in branch
 
 
+def test_video_dimensions_without_codec_and_portrait_order():
+    from app.core import estimate_sizes
+    formats = [dict(ext="mp4", height=1280, width=720, filesize=200),
+               dict(ext="mp4", height=1080, width=1920, filesize=300),
+               dict(ext="jpg", height=2160, width=3840),
+               dict(ext="mp4", height=2160, width=3840, vcodec="none"),
+               dict(ext="mp4", height=2160, width=3840, has_drm=True)]
+    info = {"formats": formats}
+    best, other = quality_options(info)
+    assert (best.name, other.name) == ("1080p", "720p")
+    assert "[height=1280][width=720]" in video_selector(other)
+    assert estimate_sizes(info, "video", best)[0] == 300
+    assert not best.mp4
+
+
+def test_silent_video_rejected_before_queueing():
+    with pytest.raises(ValueError, match="缺少音轨"):
+        summarize({"formats": [dict(ext="mp4", height=1280, width=720, acodec="none")]})
+
+
 def test_bili_tier_and_actual_dimensions_are_distinct():
     stream = dict(width=1920, height=900, quality=80, vcodec="avc1", acodec="none", ext="mp4")
     info = {"extractor":"BiliBili", "formats":[stream, dict(stream, vcodec="av01"),

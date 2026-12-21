@@ -114,6 +114,8 @@ def test_quality_buttons_wrap_keep_selection_and_reset(white):
     update_mode(w)
     QTest.qWait(250)
     assert w.quality.currentData() is None
+    assert w.quality.resolved().height == 2160
+    assert "4K" in w.quality.note.text()
     assert w.quality.group.button(6).y() > w.quality.group.button(1).y()
     assert w.content_pages[0].horizontalScrollBar().maximum() == 0
     selected = w.quality.group.button(3)
@@ -127,6 +129,33 @@ def test_quality_buttons_wrap_keep_selection_and_reset(white):
     assert w.quality.isVisible() and selected.isChecked()
     w.input.setPlainText("https://example.org/next")
     assert w.quality.isHidden() and not w.quality.count()
+
+
+@pytest.mark.parametrize("automatic", [True, False])
+def test_reported_and_actual_dimensions(white, tmp_path, automatic):
+    import json
+    from app.core import quality_options
+    _, w = white
+    w.directory.setText(str(tmp_path))
+    w.info = {"title": "portrait", "formats": [
+        dict(vcodec="h264", acodec="aac", ext="mp4", width=576, height=1024)]}
+    w.quality.set_options(quality_options(w.info))
+    if not automatic:
+        w.quality.group.button(1).setChecked(True)
+    w.add_task()
+    task = w.active = w.tasks[-1]
+    assert task.automatic is automatic
+    assert task.quality.width == 576
+    from pathlib import Path
+    Path(task.stage).mkdir(parents=True)
+    task.final = str(Path(task.stage) / "media.mp4")
+    Path(task.final).write_bytes(b"test")
+    w.probe_output = json.dumps({"format": {"format_name": "mp4"}, "streams": [
+        {"codec_type": "video", "width": 540, "height": 960}, {"codec_type": "audio"}]})
+    w.probe_done(0, False)
+    assert "540 × 960" in task.logs
+    assert task.state == ("完成" if automatic else "失败")
+    assert bool(list(tmp_path.glob("*.mp4"))) is automatic
 
 
 def test_emil_mouse_feedback_and_interruption(white):
