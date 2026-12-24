@@ -172,3 +172,20 @@ def test_preview_muxed_media():
     info = {"duration": 10, "formats": [dict(vcodec="h264", acodec="aac", ext="mp4", filesize=1000000, abr=128)]}
     assert estimate_sizes(info, "video", None) == (1000000, RESERVE + 1000000)
     assert estimate_sizes(info, "audio", None) == (160000, RESERVE + 1160000)
+
+
+def test_native_rate_choices_preserve_low_quality_and_estimates():
+    from app.core import RESERVE, estimate_sizes, workspace_bytes
+    source = dict(vcodec="avc1", acodec="aac", ext="mp4", width=720, height=1280)
+    info = {"formats": [dict(source, fps=59.98, filesize=700),
+                        dict(source, fps=29.98, filesize=330),
+                        dict(source, fps=30, filesize=330),
+                        dict(source, fps=24, has_drm=True),
+                        dict(source, width=360, height=640, fps=30, filesize=130)]}
+    fast, normal, low = quality_options(info)
+    assert [q.fps for q in (fast, normal, low)] == [60, 30, None]
+    assert fast.name == normal.name == "720p" and low.name == "360p"
+    assert "[fps>=29.5][fps<30.5]" in video_selector(normal)
+    assert "fps" not in video_selector(low)
+    assert estimate_sizes(info, "video", normal)[0] == 330
+    assert workspace_bytes(info, "video", fast) == 700 + RESERVE

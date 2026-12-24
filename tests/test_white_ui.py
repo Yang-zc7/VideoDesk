@@ -200,6 +200,8 @@ def test_emil_keyboard_and_reduced_motion_are_instant(white):
     _, w = white
     w.reduced_switch.setChecked(False)
     QTest.keyClick(w.tabs.buttons[0], Qt.Key.Key_End)
+    assert w.tabs.currentIndex() == 3 and not w.tabs.overlays
+    QTest.keyClick(w.tabs.buttons[3], Qt.Key.Key_Left)
     assert w.tabs.currentIndex() == 2 and not w.tabs.overlays
     assert w.tabs.underline.geometry() == w.tabs.target_line()
     QTest.keyClick(w.logs_switch, Qt.Key.Key_Space)

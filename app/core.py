@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 APP_NAME = "拾光视频下载器"
-VERSION = "1.0.8"
+VERSION = "1.1.0"
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 DATA = Path(os.environ.get("VIDEODESK_DATA", str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "VideoDesk")))
 
@@ -50,8 +50,15 @@ def route_failure(log: str) -> bool:
 
 def links(text: str) -> list[str]:
     result = []
-    for value in re.findall(r'https?://[^\s<>"“”「」]+', text, re.I):
+    from app.sites import youtube_video
+    pattern = (r'(?:https?://|(?:^|(?<=\s))(?=(?:(?:www\.|m\.|music\.)?youtube\.com|youtu\.be)/))'
+               r'[^\s<>"“”「」]+')
+    for value in re.findall(pattern, text, re.I):
         value = re.split(r'[，。；、！]', value)[0].rstrip(".,;!?:)）】]}")
+        if not value.lower().startswith(("https://", "http://")):
+            value = youtube_video("https://" + value)
+            if not value:
+                continue
         try:
             u = urlsplit(value)
             if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password:
@@ -115,19 +122,37 @@ def missing_fragment(log: str) -> bool:
         "[download] got error: http error 404" in t and "giving up after" in t)
 
 
+def needs_session(message):
+    t = last_error(message).lower()
+    return any(s in t for s in ("sign in", "login required", "log in", "requires login", "registered users",
+                                 "fresh cookies", "cookies (not necessarily", "cookies are required",
+                                 "use --cookies", "authentication required", "please login"))
+
+
 def explain(message: str) -> str:
     t = last_error(message).lower()
     if _MISSING_FRAGMENT.search(t):
         return "媒体分片缺失，已停止保存不完整的文件。请稍后重试。"
     if "[download] got error: http error 404" in t and "giving up after" in t:
         return "下载时找不到媒体分片或文件（HTTP 404），已停止下载。请稍后重试。"
+    if "[xiaohongshu]" in t and "no video formats" in t:
+        return "小红书未返回视频，请确认是视频笔记，并重新复制带参数的完整分享链接。"
+    if "[facebook]" in t and "no video found" in t:
+        return "Facebook 未找到视频，请检查原帖是否公开，复制单条视频网址。"
     rules = [
+        (("cookie file creation failed",), "无法创建临时 Cookie 文件，请检查临时目录权限。"),
+        (("failed to load cookies",), "Cookie 文件无法读取，请重新导出 Netscape 格式的文本文件。"),
+        (("youku server reported error -6004", "已限制播放"), "优酷限制了播放，请在官网检查该视频的播放权限。"),
+        (("not a single kuaishou video",), "快手分享链接没有指向同一条作品，请复制单个视频的完整网址。"),
+        (("kuaishou work unavailable",), "快手提示作品可能已删除或尚未上传，请核对链接。"),
+        (("kuaishou restricted video",), "快手作品限制播放或下载，已停止。"),
+        (("no public kuaishou video",), "快手页面未提供可识别的视频，请在浏览器确认可播放，复制单个作品的完整网址。"),
         (("http error 412", "http 412"), "网站拒绝了当前请求（HTTP 412）。请检查网络或代理设置，稍后再试。"),
         (("http error 567", "http 567"), "媒体服务器拒绝了当前请求（HTTP 567）。请检查网络或代理设置后重试。"),
         (("no space left", "disk full", "not enough space", "winerror 112"), "磁盘空间不足，请清理磁盘或更换保存目录。"),
         (("permission denied", "access is denied", "winerror 5", "permissionerror"), "目录无写入权限，或文件被占用，请更换目录后重试。"),
         (("unsupported url", "no suitable extractor"), "当前平台或此类链接暂不支持。请尝试单个视频的网页链接。"),
-        (("sign in", "login", "log in", "cookies", "fresh cookies", "authentication", "private video", "members-only", "premium"), "内容需要登录、访客验证或权限；第一版不读取账号信息，暂时无法下载。"),
+        (("sign in", "login", "log in", "cookies", "fresh cookies", "authentication", "private video", "members-only", "premium"), "网站要求登录、访客验证或访问权限。请先在浏览器确认能播放。"),
         (("drm", "encrypted"), "内容受 DRM 或加密限制，无法下载。"),
         (("http error 404", "not found", "deleted", "removed", "unavailable"), "视频已删除、链接失效或当前不可访问。"),
         (("http error 403", "http error 429", "forbidden", "too many requests", "captcha", "blocked"), "网站拒绝访问、触发风控或限制请求，请稍后再试。"),
@@ -161,6 +186,7 @@ class Quality:
     width: int | None
     tier: int | None
     mp4: bool
+    fps: int | None = None
 
     @property
     def name(self):
@@ -176,11 +202,15 @@ class Quality:
 
     @property
     def label(self):
+        if self.fps:
+            return f"{self.name} · {self.fps}帧"
         return self.name + (" (mp4)" if self.mp4 else "")
 
     @property
     def detail(self):
         size = f"{self.width} × {self.height}" if self.width else f"高度 {self.height} 像素"
+        if self.fps:
+            size += f" · 约 {self.fps} 帧/秒"
         return f"实际画面 {size}，包含声音。" if self.mp4 else f"实际画面 {size}，按编码选择封装格式。"
 
 
@@ -195,7 +225,8 @@ def quality_options(info: dict) -> list[Quality]:
     formats = [f for f in info.get("formats") or [] if not f.get("has_drm")]
     audio = [f for f in formats if f.get("vcodec") == "none" and f.get("acodec") not in (None, "none")]
     m4a = any(a.get("ext") == "m4a" for a in audio)
-    choices = {}
+    candidates = []
+    rates = {}
     for f in formats:
         height = f.get("height")
         if not isinstance(height, int) or height <= 0 or not video_candidate(f):
@@ -207,14 +238,24 @@ def quality_options(info: dict) -> list[Quality]:
         tier = int(qn) if qn in BILI_TIERS else None
         width = f.get("width") if isinstance(f.get("width"), int) else None
         mp4 = f.get("ext") == "mp4" and (m4a if separate else bool(f.get("acodec")))
-        choice = Quality(height, width, tier, mp4)
-        key = choice.name
+        fps = f.get("fps")
+        rate = int(fps + 0.5) if isinstance(fps, (int, float)) and 1 <= fps <= 1000 else None
+        candidates.append((height, width, tier, mp4, rate))
+        if rate and not tier:
+            rates.setdefault((height, width), set()).add(rate)
+    choices = {}
+    for height, width, tier, mp4, rate in candidates:
+        split = not tier and len(rates.get((height, width), ())) > 1
+        if split and not rate:
+            continue
+        choice = Quality(height, width, tier, mp4, rate if split else None)
+        key = (choice.name, choice.fps)
         # Fold duplicate codecs into one choice. Bind its selector to the dimensions shown.
         if key not in choices or (height, width or 0, mp4) > (
                 choices[key].height, choices[key].width or 0, choices[key].mp4):
             choices[key] = choice
     return sorted(choices.values(), key=lambda c: (
-        min(c.width or c.height, c.height), c.tier or 0, (c.width or 0) * c.height), reverse=True)
+        min(c.width or c.height, c.height), c.tier or 0, (c.width or 0) * c.height, c.fps or 0), reverse=True)
 
 
 def video_selector(choice: Quality | None = None) -> str:
@@ -223,6 +264,8 @@ def video_selector(choice: Quality | None = None) -> str:
     match = f"[height={choice.height}]"
     if choice.width:
         match += f"[width={choice.width}]"
+    if choice.fps:
+        match += f"[fps>={choice.fps - 0.5}][fps<{choice.fps + 0.5}]"
     if choice.tier:
         match += f"[quality={choice.tier}]"
     if choice.mp4:
@@ -279,6 +322,7 @@ def estimate_sizes(info: dict, mode: str, choice: Quality | None):
     if choice:
         video = [f for f in video if f.get("height") == choice.height
                  and (not choice.width or f.get("width") == choice.width)
+                 and (not choice.fps or choice.fps - 0.5 <= (f.get("fps") or 0) < choice.fps + 0.5)
                  and (not choice.tier or f.get("quality") == choice.tier)]
         if choice.mp4:
             video = [f for f in video if f.get("ext") == "mp4"]
@@ -305,6 +349,7 @@ def workspace_bytes(info: dict, mode: str, choice: Quality | None) -> int:
     if choice:
         videos = [f for f in videos if f.get("height") == choice.height
                   and (not choice.width or f.get("width") == choice.width)
+                  and (not choice.fps or choice.fps - 0.5 <= (f.get("fps") or 0) < choice.fps + 0.5)
                   and (not choice.tier or f.get("quality") == choice.tier)]
         if choice.mp4:
             videos = [f for f in videos if f.get("ext") == "mp4"]
@@ -334,7 +379,10 @@ def summarize(info: dict) -> dict:
         raise ValueError("没有获取到可下载的视频格式。")
     if info.get("formats") and all(f.get("acodec") == "none" for f in info["formats"]):
         raise ValueError("来源只返回了无声画面，缺少音轨，无法保存完整视频或音频。")
-    return {k: info.get(k) for k in ("id", "title", "uploader", "creator", "duration", "extractor", "webpage_url", "thumbnail", "formats")}
+    result = {k: info.get(k) for k in ("id", "title", "uploader", "creator", "duration", "extractor", "webpage_url", "thumbnail")}
+    result["formats"] = [{k: v for k, v in f.items() if k not in ("cookies", "http_headers", "url", "fragments")}
+                         for f in info.get("formats") or []]
+    return result
 
 
 def read_json(path: Path, default):
@@ -359,6 +407,11 @@ def bundled(name: str) -> Path:
 
 def dependencies() -> list[str]:
     return [name for name in ("yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe") if not bundled(name).is_file()]
+
+
+def site_args(url):
+    from app.sites import site_for
+    return ["--plugin-dirs", str(ROOT / "extractors")] if site_for(url) == "快手" else []
 
 
 def engine_args() -> list[str]:

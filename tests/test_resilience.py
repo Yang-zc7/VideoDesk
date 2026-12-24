@@ -48,15 +48,18 @@ def test_cancel_terminates_child_process(tmp_path):
 
 
 @pytest.mark.skipif(bool(dependencies()), reason="需要真实引擎")
-def test_multiple_links_require_selection_and_credential_free():
-    # Selection is cancelled, so neither link may start a network request.
+def test_multiple_links_require_inline_confirmation_and_credential_free():
+    # Opening and dismissing the batch panel must not start requests.
     from unittest.mock import patch
     app = QApplication.instance() or QApplication([])
     w = ui.Window()
     w.input.setPlainText("https://one.test/1 https://two.test/2")
     with patch.object(ui.QInputDialog, "getItem", return_value=("", False)) as dialog:
         w.parse()
-        assert dialog.called and w.parser is None
+        assert not dialog.called and w.parser is None
+        assert not w.batch.isHidden() and w.batch.urls == ["https://one.test/1", "https://two.test/2"]
+        w.batch_btn.click()
+        assert w.batch.isHidden() and not w.tasks and w.parser is None
     assert not any(x in " ".join(ui.engine_args()) for x in ("--cookies", "--cookies-from-browser", "--username", "--password"))
     w.closing = True
     w.version_process.shutdown()

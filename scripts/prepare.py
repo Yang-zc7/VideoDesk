@@ -29,7 +29,7 @@ def fetch(url: str, path: Path):
 
 def text_url(url, name):
     p = CACHE / name
-    if (name.endswith("-license") or name.endswith("sha256") or name == "yt-SHA2-256SUMS") and p.is_file() and p.stat().st_size > 30:
+    if (name.endswith("-license") or name.endswith("sha256") or name.endswith("-SHA2-256SUMS")) and p.is_file() and p.stat().st_size > 30:
         return p.read_text("utf-8"), url
     effective = fetch(url, p)
     return p.read_text("utf-8"), effective
@@ -61,19 +61,21 @@ def main():
     LICENSES.mkdir(exist_ok=True)
     CACHE.mkdir(exist_ok=True)
     manifest = []
-    # Versions checked against official releases on 2026-12-10. Reproducible builds are pinned.
-    version = "2026.12.06"
+    # Reproducible builds are pinned.
+    version = "2026.12.12"
     sums_url = f"https://github.com/yt-dlp/yt-dlp/releases/download/{version}/SHA2-256SUMS"
-    checksums, _ = text_url(sums_url, "yt-SHA2-256SUMS")
+    checksums, _ = text_url(sums_url, f"yt-{version}-SHA2-256SUMS")
     checksum = re.search(r"(?m)^([a-fA-F0-9]{64})\s+\*?yt-dlp\.exe\s*$", checksums)[1].lower()
+    if checksum != "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6":
+        raise ValueError("yt-dlp 发布校验值与固定版本不符。")
     url = f"https://github.com/yt-dlp/yt-dlp/releases/download/{version}/yt-dlp.exe"
     file = download(url, "yt-dlp.exe", checksum)
     shutil.copy2(file, BIN / file.name)
-    license_text, _ = text_url(f"https://raw.githubusercontent.com/yt-dlp/yt-dlp/{version}/LICENSE", "yt-license")
+    license_text, _ = text_url(f"https://raw.githubusercontent.com/yt-dlp/yt-dlp/{version}/LICENSE", f"yt-{version}-license")
     (LICENSES / "yt-dlp-Unlicense.txt").write_text(license_text, "utf-8")
     manifest.append({"name": "yt-dlp", "version": version, "source": url, "sha256": checksum, "checksum_source": sums_url,
         "license": "Unlicense (project); Windows executable includes additional third-party components; see licenses/yt-dlp-THIRD_PARTY_LICENSES.txt"})
-    extra, _ = text_url(f"https://raw.githubusercontent.com/yt-dlp/yt-dlp/{version}/THIRD_PARTY_LICENSES.txt", "yt-thirdparty-license")
+    extra, _ = text_url(f"https://raw.githubusercontent.com/yt-dlp/yt-dlp/{version}/THIRD_PARTY_LICENSES.txt", f"yt-{version}-thirdparty-license")
     (LICENSES / "yt-dlp-THIRD_PARTY_LICENSES.txt").write_text(extra, "utf-8")
     deno_name = "deno-x86_64-pc-windows-msvc.zip"
     deno_version = "v2.9.9"

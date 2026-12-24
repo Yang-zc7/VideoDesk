@@ -353,3 +353,48 @@ def test_auto_reconnect_retains_partial_and_single_task(window, media_server):
     assert task.state == "完成" and task.reconnected, task.logs
     assert handler.ranges > before
     assert task.logs.count("仅自动重试一次") == 1
+
+
+def test_public_post_queue(window, media_server, monkeypatch):
+    from app.public_post import PublicPost
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+    app, w = window
+    base, _, root = media_server
+    post = "https://www.douyin.com/video/1234567890123456789"
+    monkeypatch.setattr(QWebEngineView, "setUrl", lambda *args: None)
+    w.input.setPlainText(post)
+    w.apply_session("抖音", b"synthetic")
+    def local_player(self):
+        self.title, self.urls = "网页测试", [base + "/sample.mp4?temp=demo-private"]
+        self.read_header()
+    monkeypatch.setattr(PublicPost, "start", local_player)
+    w.parse_btn.click()
+    spin(app, lambda: w.parser is None)
+    assert w.public_media and w.info and w.info["title"] == "网页测试", w.notice.text()
+    assert w.add_btn.isEnabled()
+    w.add_task()
+    spin(app, lambda: w.active is not None)
+    assert not w.runner.cookie_file
+    assert "--load-info-json" in w.runner.p.arguments()
+    assert "demo-private" not in str(w.runner.p.arguments())
+    w.clear_input()
+    assert w.public_media is None and w.tasks[0].public_media
+    spin(app, lambda: w.tasks[0].state in ("完成", "失败"))
+    task = w.tasks[0]
+    assert task.state == "完成", task.logs
+    assert Path(task.final).read_bytes() == (root / "sample.mp4").read_bytes()
+    assert "demo-private" not in task.logs + str(w.records)
+
+
+def test_real_batch(window, media_server):
+    from app.batch import Batch
+    app, w = window
+    base, _, root = media_server
+    b = Batch(w)
+    b.edit.setPlainText("\n".join(base+x for x in ["/sample.mp4", "/missing.mp4", "/sample.mp4", "/short"]))
+    b.begin()
+    spin(app, lambda: not b.running, 150)
+    assert b.added == 2 and len(w.tasks) == 2
+    spin(app, lambda: all(t.state in ("完成","失败") for t in w.tasks), 120)
+    assert all(t.state=="完成" and Path(t.final).read_bytes()==(root/"sample.mp4").read_bytes() for t in w.tasks)
+    b.close()

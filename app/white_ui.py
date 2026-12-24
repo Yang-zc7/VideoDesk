@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QRectF, QSize, QTimer, QThreadPool, Signal
 from PySide6.QtGui import QPixmap, QIcon, QColor, QLinearGradient, QPainter
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QAbstractButton,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QAbstractButton,
     QPlainTextEdit, QLineEdit, QComboBox, QTreeWidget, QHeaderView, QAbstractItemView,
     QScrollArea, QFrame, QToolButton, QSizePolicy, QButtonGroup, QGridLayout, QGraphicsDropShadowEffect)
 
@@ -205,6 +205,9 @@ class QualityButtons(QWidget):
     def show_detail(self):
         choice = self.resolved()
         if choice and self.group.checkedId() == 0:
+            if len(self.options) == 2:
+                self.note.setText(f"当前已确认 {choice.name}　{choice.detail.replace('实际画面', '预计画面')}")
+                return
             self.note.setText(f"最佳可用 · 来源标注 {choice.name}　{choice.detail.replace('实际画面', '预计画面')}")
         else:
             self.note.setText(choice.detail if choice else "来源未提供可选分辨率，将由下载引擎自动选择。")
@@ -240,6 +243,12 @@ class CenteredScroll(QScrollArea):
 def build_ui(w):
     # Imported here to preserve the original window's backend and test seams.
     from app.main import button, plain
+    from PySide6.QtGui import QIcon
+
+    def import_button(slot):
+        control = button("手动导入文件…", slot)
+        control.setIcon(QIcon(str(ROOT / "assets/cookie-folder.svg")))
+        return control
 
     def label(text, name="muted"):
         v = plain(text)
@@ -334,34 +343,68 @@ def build_ui(w):
     link.setPixmap(glyph("link").pixmap(20, 20))
     link.setContentsMargins(0, 9, 0, 0)
     entry.addWidget(link, 0, Qt.AlignmentFlag.AlignTop)
-    w.input = QPlainTextEdit()
+    from app.link_input import LinkInput
+    w.input = LinkInput()
     w.input.setObjectName("linkInput")
     w.input.setAccessibleName("视频链接或分享文案")
-    w.input.setPlaceholderText("粘贴视频网址，或包含链接的分享文案…")
-    w.input.setFixedHeight(68)
+    w.input.setPlaceholderText("粘贴链接自动解析，或输入网址后按回车")
+    w.input.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+    w.input.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    w.input.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    w.input.setFixedHeight(46)
     entry.addWidget(w.input, 1)
-    compose.addLayout(entry)
-    row = QHBoxLayout()
-    paste_btn = button("粘贴链接", lambda: paste(w))
-    paste_btn.setIcon(glyph("paste"))
-    paste_btn.setObjectName("paste")
-    row.addWidget(paste_btn)
-    row.addWidget(button("清空", w.clear_input))
-    row.addStretch()
+    w.paste_btn = button("粘贴", lambda: paste(w))
+    w.paste_btn.setIcon(glyph("paste"))
+    w.paste_btn.setObjectName("paste")
+    entry.addWidget(w.paste_btn)
+    w.clear_btn = button("清空", w.clear_input)
+    entry.addWidget(w.clear_btn)
     w.parse_cancel = button("取消解析", w.cancel_parse)
     w.parse_cancel.setEnabled(False)
-    row.addWidget(w.parse_cancel)
+    w.parse_cancel.hide()
+    entry.addWidget(w.parse_cancel)
     w.parse_btn = button("解析链接", w.parse)
     w.parse_btn.setObjectName("primary")
-    row.addWidget(w.parse_btn)
+    entry.addWidget(w.parse_btn)
     w.parse_btn.setIcon(glyph("go", "#ffffff"))
     w.parse_btn.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    compose.addLayout(entry)
+    row = QHBoxLayout()
+    from app.batch import Batch, run_batch
+    w.sites_row = QWidget()
+    shortcuts = QHBoxLayout(w.sites_row)
+    shortcuts.setContentsMargins(0, 0, 0, 0)
+    shortcuts.setSpacing(6)
+    for name, short in (("抖音","抖音"),("哔哩哔哩","B 站"),("小红书","小红书"),("YouTube","YouTube"),("TikTok","TikTok")):
+        chip = button(short, lambda checked=False, site=name: paste(w, site))
+        chip.setToolTip("粘贴并解析" + name + "链接")
+        chip.setObjectName("shortcut")
+        shortcuts.addWidget(chip)
+    row.addWidget(w.sites_row)
+    w.batch_btn = button("批量粘贴  ▾", lambda: run_batch(w))
+    w.batch_btn.setObjectName("shortcut")
+    row.addWidget(w.batch_btn)
+    row.addStretch()
+    w.source = label("")
+    w.source.setStyleSheet("color:#14735c;font-size:12px;")
+    row.addWidget(w.source)
     compose.addLayout(row)
     intro.addWidget(card)
     outer.addLayout(intro)
-    w.notice = label("支持粘贴网址与分享文案；默认只下载当前单个视频。", "notice")
+    w.notice = label("支持网址和分享文案。批量解析请每行粘贴一条链接，最多 50 条。", "notice")
     w.notice.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
     outer.addWidget(w.notice)
+    from app.sites import site_for
+    actions = QHBoxLayout()
+    w.web_hint = button("打开网站验证", lambda: w.change_session(site_for(w.parsed_url), web=True))
+    w.web_hint.setObjectName("primary")
+    w.session_hint = import_button(lambda: w.change_session(site_for(w.parsed_url), retry=True))
+    w.open_post = button("浏览器打开作品", w.open_post_page)
+    for action in (w.web_hint, w.session_hint, w.open_post):
+        action.hide()
+        actions.addWidget(action)
+    actions.addStretch()
+    outer.addLayout(actions)
 
     w.info_box = QWidget()
     info = QHBoxLayout(w.info_box)
@@ -392,6 +435,9 @@ def build_ui(w):
     for text, value in (("完整视频（画面＋声音）", "video"), ("原始音频", "audio"), ("转换 MP3", "mp3")):
         w.mode.addItem(text, value)
     w.mode.hide()
+    w.batch = Batch(w)
+    w.batch.hide()
+    compose.addWidget(w.batch)
     outer.addWidget(w.mode)
     w.mode_buttons = []
     w.mode_group = QButtonGroup(w)
@@ -515,7 +561,9 @@ def build_ui(w):
     w.logs_switch = Toggle("显示详细日志", bool(w.config.get("show_logs", False)))
     w.reduced_switch = Toggle("减少动效", bool(w.config.get("reduced_motion", False)))
     w.bili_switch = Toggle("B 站优先直连", bool(w.config.get("bili_direct", True)))
-    for title, note, toggle in (("B 站优先直连", "新解析的 B 站视频优先通过本机 IPv4 连接，不使用系统代理。关闭后跟随系统网络。", w.bili_switch),
+    w.clip_switch = Toggle("复制后自动解析", bool(w.config.get("auto_clip", True)))
+    for title, note, toggle in (("复制后自动解析", "切回拾光时，只自动解析新复制的、已启用登录信息的网站视频链接。不会自动下载。", w.clip_switch),
+                                ("B 站优先直连", "新解析的 B 站视频优先通过本机 IPv4 连接，不使用系统代理。关闭后跟随系统网络。", w.bili_switch),
                                 ("详细日志", "在下载页展开脱敏日志，便于排查失败原因。", w.logs_switch),
                                 ("减少动效", "关闭缩放、滑动和淡入效果，保留状态文字与提示。", w.reduced_switch)):
         r = QHBoxLayout()
@@ -526,6 +574,25 @@ def build_ui(w):
         r.addWidget(toggle)
         s.addLayout(r)
         s.addWidget(line())
+    s.addWidget(label("网站验证与 Cookie（可选）", "section"))
+    s.addWidget(label("先直接解析。网站要求验证时，可在独立窗口登录并确认。也可手动导入自己的 Netscape 格式 cookies.txt。勾选「记住登录」后下次自动恢复。可在「登录状态」逐站管理。"))
+    session = QHBoxLayout()
+    w.session_label = label("当前未启用 Cookie")
+    session.addWidget(w.session_label, 1)
+    w.verify_button = button("打开网站验证", lambda: w.change_session(web=True))
+    w.verify_button.setObjectName("primary")
+    session.addWidget(w.verify_button)
+    session.addWidget(import_button(lambda: w.change_session()))
+    w.clear_session = button("全部清除", lambda: w.change_session(clear=True))
+    w.clear_session.setEnabled(False)
+    session.addWidget(w.clear_session)
+    s.addLayout(session)
+    guide = button("如何获取 Cookie？", lambda: w.message("如何获取 Cookie？",
+        "YouTube 登录后请等页面回到 YouTube，核对头像再确认。拾光不会读取日常浏览器。也可点「打开网站验证」，选择网站，在独立窗口完成验证后点「确认使用」。不需要另存文件。\n\n"
+        "若网站不允许内嵌登录，可在自己的浏览器确认视频能播放，用可信的本地导出工具仅导出当前站点，选择 Netscape 格式（UTF-8 的 .txt，最多 2 MB），点「手动导入文件」，选好网站后展开文件夹，选中 .txt 并点「确定」。\n\n"
+        "不要用在线转换网站，也不要把文件发给别人。用完请清除本次状态并自行删除导出的文件。"))
+    s.addWidget(guide, 0, Qt.AlignmentFlag.AlignLeft)
+    s.addWidget(line())
     s.addWidget(label("版本与更新", "section"))
     w.version_label = label(f"软件版本：{VERSION}　｜　解析引擎：读取中")
     s.addWidget(w.version_label)
@@ -544,7 +611,7 @@ def build_ui(w):
     s.addWidget(button("清理当前保存目录的临时文件…", w.clean_temp), 0, Qt.AlignmentFlag.AlignLeft)
     s.addWidget(line())
     s.addWidget(label("平台与隐私", "section"))
-    s.addWidget(label("引擎支持不代表每个链接都可用。登录、风控、地区、网络、付费及 DRM 限制可能阻止下载。本版不读取浏览器账号，不提供 Cookie 导入，不下载正在直播的内容或整个播放列表。"))
+    s.addWidget(label("引擎支持不代表每个链接都可用。登录、风控、地区、网络、付费及 DRM 限制可能阻止下载。本版不读取日常浏览器账号，不下载正在直播的内容或整个播放列表。"))
     s.addWidget(button("打开中文说明与测试记录", lambda: open_docs()), 0, Qt.AlignmentFlag.AlignLeft)
     s.addWidget(label("设置与下载记录目录：" + str(DATA)))
     s.addStretch()
@@ -552,7 +619,60 @@ def build_ui(w):
     for tab, key in zip(w.tabs.buttons, ("home", "time", "settings")):
         tab.setIcon(glyph(key))
         tab.setIconSize(QSize(17, 17))
-    w.content_pages = (download, history, settings)
+    login, panel = scroll_page()
+    panel.addWidget(label("登录状态", "heading"))
+    panel.addWidget(label("勾选「记住登录」后，本站 Cookie 会在当前 Windows 账户下加密保存。取消勾选只保留本次登录。网站验证过期后需重新登录。"))
+    grid = QGridLayout()
+    grid.setSpacing(14)
+    panel.addLayout(grid)
+    w.login_cards = {}
+    w.remember_boxes = {}
+    w.sign_buttons = {}
+    from app.sites import SITES
+    names = ["抖音", "TikTok", "哔哩哔哩", "小红书", "Instagram", "YouTube"]
+    names.extend(site for site in SITES if site not in names)
+    for i, site in enumerate(names):
+        tile = QFrame()
+        tile.setObjectName("siteTile")
+        layout = QVBoxLayout(tile)
+        layout.setContentsMargins(18, 15, 18, 15)
+        layout.setSpacing(10)
+        top = QHBoxLayout()
+        dot = QFrame()
+        dot.setFixedSize(10, 10)
+        top.addWidget(dot)
+        top.addWidget(label(site, "title"), 1)
+        if site == "抖音":
+            top.addWidget(label("推荐网页登录", "variant"))
+        elif site == "YouTube":
+            top.addWidget(label("独立窗口登录", "variant"))
+        layout.addLayout(top)
+        state = label("")
+        details = QHBoxLayout()
+        details.addWidget(state, 1)
+        remember = QCheckBox("记住登录")
+        remember.setToolTip("登录或导入后可更改。共用 Windows 账号请勿勾选。")
+        remember.clicked.connect(lambda value, name=site: w.toggle_remember(name, value))
+        w.remember_boxes[site] = remember
+        details.addWidget(remember)
+        layout.addLayout(details)
+        actions = QHBoxLayout()
+        sign = button("登录", lambda checked=False, name=site: w.change_session(name, web=True))
+        sign.setObjectName("paste")
+        w.sign_buttons[site] = sign
+        actions.addWidget(sign)
+        actions.addWidget(button("导入文件", lambda checked=False, name=site: w.change_session(name)))
+        actions.addStretch()
+        clear = button("清除", lambda checked=False, name=site: w.change_session(name, clear=True))
+        actions.addWidget(clear)
+        layout.addLayout(actions)
+        grid.addWidget(tile, i//2, i%2)
+        w.login_cards[site] = dot, state, clear
+        w.card_state(site, "未启用")
+    panel.addStretch()
+    w.tabs.addTab(login, "登录状态")
+    w.tabs.nav_layout.setSpacing(14)
+    w.content_pages = (download, history, settings, login)
 
     shell.addWidget(line())
     footer = QWidget()
@@ -582,6 +702,7 @@ def build_ui(w):
     w.log_toggle.toggled.connect(lambda: w.save_settings())
     w.reduced_switch.toggled.connect(lambda: apply_motion(w))
     w.bili_switch.toggled.connect(lambda: w.save_settings())
+    w.clip_switch.toggled.connect(lambda: w.save_settings())
     w.mode.currentIndexChanged.connect(lambda: update_mode(w))
     w.log_toggle.setChecked(w.logs_switch.isChecked())
     apply_motion(w, save=False)
@@ -600,13 +721,18 @@ def open_docs():
     QDesktopServices.openUrl(QUrl.fromLocalFile(str(ROOT / "docs")))
 
 
-def paste(w):
+def paste(w, site=None):
+    from app.core import links
+    from app.sites import site_for
     value = QApplication.clipboard().text()
-    if value.strip():
-        w.input.setPlainText(value)
-        w.toast.display("已粘贴链接或分享文案")
-    else:
-        w.say("剪贴板中没有文字，请复制视频链接后重试。")
+    if site:
+        urls = [url for url in links(value) if site_for(url) == site]
+        if not urls:
+            w.say(f"请复制{site}作品链接，或粘贴到输入框。")
+            w.input.setFocus()
+            return
+        value = "\n".join(urls)
+    w.receive_links(value)
 
 
 def copy_log(w):
@@ -659,12 +785,16 @@ def update_mode(w):
 def refresh(w):
     count = len(w.tasks)
     w.queue_badge.setText(str(count))
-    w.parse_cancel.setVisible(w.parse_cancel.isEnabled())
+    w.parse_cancel.setVisible(w.parse_cancel.isEnabled() and not w.batch_running)
+    w.parse_btn.setVisible(not w.parse_cancel.isEnabled() or w.batch_running)
+    w.sites_row.setVisible(w.width() >= 840)
+    if not w.batch_running:
+        w.batch_btn.setText("批量粘贴  ▾" if w.batch.isHidden() else "收起批量  ▴")
     for control in (w.cancel_task_btn, w.retry_task_btn, w.open_task_btn):
         control.setVisible(count > 0)
     w.queue_empty.setVisible(count == 0)
     w.tree.setVisible(count > 0)
-    w.info_box.setVisible(w.info is not None or w.parser is not None)
+    w.info_box.setVisible(not w.batch_running and (w.info is not None or w.parser is not None))
     w.history_empty.setVisible(not w.records)
     w.history_tree.setVisible(bool(w.records))
     task = w.selected_task()
@@ -694,6 +824,10 @@ QLabel#muted {color:#596579;font-size:13px;}
 QLabel#queueTitle {font-size:18px;font-weight:600;color:#172b4b;}
 QLabel#count {font-size:13px;font-weight:600;color:#37527c;background:#ebf1fb;border-radius:8px;padding:2px 7px;}
 QLabel#emptyTitle {color:#223856;font-weight:600;font-size:15px;padding:2px;}
+QFrame#siteTile {background:#f8faff;border:1px solid #e1e8f3;border-radius:15px;}
+QFrame#siteTile QPushButton {padding:6px 12px;font-size:13px;border-radius:8px;}
+QPushButton#shortcut {padding:5px 10px;border-radius:8px;color:#395475;background:#f2f6fc;border:1px solid #edf2f9;font-size:12px;}
+QPushButton#shortcut:hover {color:#1856d8;border-color:#b1ccff;background:#e9f1ff;}
 QFrame#composer {background:#fff;border-radius:16px;}
 QPlainTextEdit#linkInput {placeholder-text-color:#536783;font-size:15px;padding:4px;background:#fff;border:1px solid transparent;border-radius:7px;}
 QPlainTextEdit#linkInput:focus {border-color:#6995df;}

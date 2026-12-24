@@ -1,114 +1,113 @@
-<p align="center"><img src="assets/app.png" width="72" alt=""></p>
-
+<p align="center"><img src="assets/app.png" width="84" alt="VideoDesk"></p>
 <h1 align="center">拾光视频下载器 · VideoDesk</h1>
-
-<p align="center"><strong>简体中文</strong>　·　<a href="README.en.md">English</a></p>
-
-<p align="center">在 Windows 上粘贴 B 站、微博、AcFun 等平台的视频链接，保存视频、原始音频或 MP3。</p>
-
+<p align="center">粘贴链接，选好画质，把视频或音频保存到自己的电脑。</p>
 <p align="center">
-  <strong><a href="https://github.com/Yang-zc7/VideoDesk/releases/latest/download/VideoDesk-Windows-x64.zip">下载 Windows 64 位版</a></strong>
-  · <a href="https://github.com/Yang-zc7/VideoDesk/releases/latest">版本与校验值</a>
-  · <a href="docs/使用说明.md">使用说明</a>
-  · <a href="https://github.com/Yang-zc7/VideoDesk/issues">反馈问题</a>
+  <a href="https://github.com/Yang-zc7/VideoDesk/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/version-1.1.0-2457ee" alt="v1.1.0"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-168263" alt="MIT"></a>
 </p>
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+<h3 align="center"><a href="https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/VideoDesk-Windows-x64.zip">⬇ 直接下载 Windows 免安装版 · ZIP · 384 MiB</a></h3>
+<p align="center"><a href="#start">图文教程</a> · <a href="#sites">平台与画质</a> · <a href="#login">登录与隐私</a> · <a href="https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a> · <a href="https://github.com/Yang-zc7/VideoDesk/releases">所有版本</a></p>
 
+**v1.1.0** 支持从平台提供的画质里选低一档，也能区分同一分辨率下的不同帧率。批量模式一次最多处理 50 条链接。
 
-## 哪些平台的链接可以用？
+![单条视频选择 720p](docs/screenshots/v110-quality.png)
 
-**v1.0.8 · 2026 年 12 月 21 日**　Windows 11，未登录，未导入浏览器 Cookie。实测 18 个平台和媒体直链，共 [44 条样例](docs/测试与平台状态.md)。从 App 复制分享文案，或粘贴浏览器里的单个视频网址。
+*界面演示使用示例数据。图中选中 720p，按钮下方可核对实际尺寸、预计大小和所需空间。*
 
-**最高解析档**是本轮样例里能选到的最高档位。**实测尺寸**是 FFprobe 读到的宽 × 高。两列可能来自不同作品。网站、账号和片源都会影响结果，表中数字不代表平台上限。
+<a id="start"></a>
 
-### ✅ 已完整下载并核验音视频
+## 第一次下载
 
-| 平台（样例数） | 建议粘贴的链接 | 最高解析档 | 实测尺寸 | 测试结果与限制 |
-| --- | --- | --- | --- | --- |
-| **哔哩哔哩（B 站）** (3) | BV、av 视频页，短链如 `b23.tv` | **1080p** | 1920 × 1080 | 两条完整下载。另一个宽银幕样例的 1080p 为 1920 × 900。 |
-| **腾讯视频** (2) | 单个免费视频的 `v.qq.com/x/page/…` 播放页 | **720p** | 1280 × 720 | 两条都能选择 720p，其中一条完整下载。未测 VIP 内容。 |
-| **AcFun（A 站）** (2) | `acfun.cn/v/ac…` 视频页 | **1080p** | 1080 × 1920 | 竖屏视频完整下载。另一条分段链接返回 404。 |
-| **Instagram** (3) | 公开 Reel 或视频帖，优先用 `/reel/…` | **720p** | 720 × 1280 | 一条竖屏 Reel 下载成功。另两条只返回无声流。 |
-| **Niconico** (6) | `nicovideo.jp/watch/…` 作品页 | **720p** | 1080 × 720 | 四条有画质，最高档已下载。另外两条需要会员权限。 |
-| **TikTok** (2) | `tiktok.com/@用户名/video/…` | **576p** | 540 × 960 | 来源标注 576 × 1024，自动模式实测为 540p。另一条受网络限制。 |
-| **微博** (3) | 含单个视频的微博正文或视频详情页 | **1080p** | 480 × 480 | 1080p 样例取流失败。另一条成功保存 480p。多视频页面不受理。 |
-| **媒体直链** (1) | 直接指向 MP4、M4V 等媒体文件的网址 | — | 480 × 270 | Blender 官方预告片未列画质，已按原始尺寸保存。 |
+1. [下载 ZIP](https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/VideoDesk-Windows-x64.zip)，右键选择「全部解压」，打开解压后的文件夹。双击 `VideoDesk.exe`，请保留旁边的 `_internal` 文件夹。已在 Windows 11 x64 测试。
+2. 在底部点「选择目录」。复制一条有权保存的视频详情页链接，粘贴到首页。手动输入网址后按回车或点「解析链接」。
+3. 核对标题和时长。选「完整视频」后，保留「最佳可用」或点选具体画质。只想听声音可选「原始音频」保留音轨，或选「转换 MP3」。
+4. 点「加入下载队列」。完成后在「下载记录」查看结果。退出前请等队列完成，重新启动不会恢复未完成的队列。
 
-### 🟡 仅核验约 3 秒的音视频片段
+**想下载小一点的文件？** 例如图中选 720p，先看下方的预计大小。抖音有时先显示一档，请等「正在检查更多画质」结束。只有一档时，拾光不会额外转码生成低清版本。
 
-| 平台（样例数） | 建议粘贴的链接 | 最高解析档 | 实测尺寸 | 测试结果与限制 |
-| --- | --- | --- | --- | --- |
-| **X（Twitter）** (2) | 含视频或已结束回放的 `x.com/…/status/…` | **4K** | 3840 × 2160 | 一条回放实测 4K 片段。另一条旧链接返回 HTTP 500。 |
-| **Dailymotion** (2) | `dailymotion.com/video/…` 视频页 | **1080p** | 1920 × 1080 | 两条均列出 1080p，其中一条核验了音视频片段。 |
-| **Twitch** (2) | `twitch.tv/videos/…` 录像页 | **1080p** | 1920 × 1080 | 两条录像均列出 1080p。仅核验录像片段，不支持正在进行的直播。 |
+### 一次保存多条链接
 
-### ⚠️ 本轮未取得可用画质
-
-| 平台（样例数） | 建议粘贴的链接 | 本轮情况 |
-| --- | --- | --- |
-| **YouTube** (3) | `youtube.com/watch?v=…` 单视频页 | 三条都要求登录验证。旧版曾成功下载 360p，本轮未复现。 |
-| **抖音** (2) | `douyin.com/video/…` 作品页 | 两条均需要新的访客 Cookie，未取得视频流。 |
-| **小红书** (1) | `xiaohongshu.com/explore/…` 公开视频笔记 | 该笔记未返回视频格式，无法确认清晰度。 |
-| **西瓜视频** (1) | `ixigua.com/…` 单视频播放页 | 引擎提示需要 Cookie，未取得画质列表。 |
-| **快手** (2) | `kuaishou.com/short-video/…` 作品页 | 一条超时，另一条无法识别。随附引擎没有专用解析器。 |
-| **优酷** (3) | `v.youku.com/v_show/…` 单视频页 | 一次接口超时，另两条返回播放限制（−6004）。 |
-| **Vimeo** (2) | `vimeo.com/数字编号` 视频页 | 两个样例都要求登录，未取得画质。 |
-| **Facebook** (2) | 公开的 `/videos/…` 或 `video.php` 视频页 | 一条未找到公开视频，另一条仅限注册用户。 |
-
-“—”表示来源没有提供可选档位。遇到登录、付费、地区或 DRM 限制时，请遵守来源网站的访问要求。
-
-## 界面预览
-
-![拾光视频下载器主界面，包含链接输入框、三种保存模式和下载队列](docs/screenshots/home.png)
-
-## 第一次使用
-
-1. 下载 **VideoDesk-Windows-x64.zip**，将整个压缩包解压到一个文件夹。保留 `_internal`，双击旁边的 `VideoDesk.exe`。无需另装 Python 或 FFmpeg。
-2. 粘贴单个视频的网址或分享文案，点击「解析链接」。文案里有多个链接时，每次选一个。
-3. 选择「完整视频」「原始音频」或「转换 MP3」，检查底部的保存目录，点击「加入下载队列」。完成后点击「打开所在文件夹」。
-
-适用于 Windows 10 1809 及以上或 Windows 11，均为 64 位。已在 Windows 11 上测试，Windows 10 尚未实机验证。GitHub 自动生成的 **Source code** 压缩包供开发者使用。
-
-## 画质、音频与下载队列
-
-| 想做的事 | 在拾光里怎么选 |
-| --- | --- |
-| 保留画面和声音 | 选择「完整视频」。「最佳可用」显示预计尺寸，完成后会提示实测尺寸。手动指定分辨率时，尺寸不匹配会报错。只有视频源提供时才会出现 2K、4K。 |
-| 只听声音 | 选「原始音频」保留音轨，或选「转换 MP3」方便在其他设备上播放。 |
-| 确认剩余空间 | 对比预计文件大小、合并或转码所需空间和磁盘可用空间。信息不足时显示「暂时未知」。 |
-| 连续保存多个视频 | 逐条加入队列，程序会按顺序处理。完成后会检查音视频轨道，但不逐帧验证。 |
+点「批量粘贴」，每行一条，检查有效、重复和无效数量。选好视频或音频模式与目录，再点「逐条解析并排队」。**成功的项目会自动开始下载**。批量视频使用最佳可用画质，需要固定 720p 时请单条添加。
 
 <details>
-<summary>查看画质和空间预估界面（示例数据）</summary>
+<summary>查看批量示例 · 3 行链接中有 1 条重复</summary>
 
-![示例中选择了最佳可用，显示 4K 预计画面尺寸、文件大小和所需空间](docs/screenshots/quality.png)
+![Batch](docs/screenshots/v110-batch.png)
+</details>
+
+<a id="sites"></a>
+
+## 哪些网站可以解析？
+
+**先用公开链接试，不必逐站登录。** 2026 年 12 月 24 日未登录测试中，10 个平台返回多档画质，2 个只返回一档，6 个未取得画质。媒体直链单列。
+
+下表记录样例解析结果，快手测了三条，其他来源各一条。数字单位为 p，横线表示未取得可用档位。实际可选项随作品、地区和权限变化。本轮没有逐档下载验证，表中最高档也不代表平台上限。
+
+| 平台 | 建议粘贴的链接 | 样例画质 | 实测说明 |
+|---|---|---|---|
+| **抖音** | `video/… · jingxuan?modal_id=… · v.douyin.com` | 1080 / 720 / 576 | 首档先显示，其他档位随后补充。样例的 540P 实为 1024 × 576 |
+| **快手** | `kuaishou.com/short-video/… · v.kuaishou.com` | 1080 / 720 | 走公开分享页。三条中有两条仅返回 720p |
+| **哔哩哔哩** | `bilibili.com/video/BV… · av… · b23.tv` | 1080 / 720 / 480 / 360 | 保留平台档名，宽银幕请看实际尺寸 |
+| **AcFun** | `acfun.cn/v/ac…` | 1080 / 720 / 540 / 360 | 1080p、720p 可选约 30 或 60 帧 |
+| **Instagram** | `instagram.com/reel/…` | 720 / 504 / 322 / 240 | 竖屏按短边标注，部分作品缺音轨 |
+| **Niconico** | `nicovideo.jp/watch/…` | 720 / 480 / 360 / 144 | 部分作品需会员权限 |
+| **Twitch** | `twitch.tv/videos/…` | 1080 / 720 / 480 / 360 / 160 | 回放样例的 720p 有两档帧率 |
+| **Dailymotion** | `dailymotion.com/video/…` | 1080 / 720 / 480 / 288 | 最低一档为 288p |
+| **X** | `x.com/…/status/…` | 4K / 1080 / 720 / 480 | 公开视频帖，4K 仅代表该样例 |
+| **微博** | `weibo.com/…` | 480 / 360 | 请用只含一个视频的正文页 |
+| **腾讯视频** | `v.qq.com/x/page/…` | 720 | 免费样例的 8 个地址均为 1280 × 720 |
+| **TikTok** | `tiktok.com/@…/video/…` | 576 | 来源标注 576 × 1024，曾保存为 540 × 960 |
+| **YouTube** | `youtube.com/watch?v=… · Shorts · youtu.be` | — | 要求验证，仅确认登录页能打开，未实测账号登录 |
+| **Facebook** | `facebook.com/…/videos/…` | — | 可能需要登录或访问权限 |
+| **Vimeo** | `vimeo.com/…` | — | 样例要求验证或授权 |
+| **西瓜视频** | `ixigua.com/…` | — | 样例需要验证 |
+| **小红书** | `xiaohongshu.com/explore/…` | — | 视频笔记未返回可用格式 |
+| **优酷** | `v.youku.com/v_show/…` | — | 样例播放受限 |
+| **媒体直链** | `MP4 · M4V` | 自动 | 样例未列档位，按原尺寸保存 |
+
+<a id="login"></a>
+
+## 登录与隐私
+
+- 遇到验证提示，打开「登录状态」，在相应网站点「登录」。核对域名，在独立窗口完成验证，再点「确认使用」。拾光不会自动读取日常浏览器的登录数据。
+- 各站独立。默认退出即清除本次登录。勾选「记住登录」后，拾光使用 Windows DPAPI 加密保存该站 Cookie。可随时点「清除」。网站仍可能让登录过期。
+- 已有自己的 Cookie 文件可点「导入文件」，选择单站 Netscape 格式的 UTF-8 文本，最大 2 MB。**不要向任何人发送 Cookie 文件。**
+- 启用「复制后自动解析」时，切回软件可能会将新复制的匹配链接发给对应网站。可在「设置与说明」关闭。
+
+<details>
+<summary>查看各网站的登录入口</summary>
+
+![Login](docs/screenshots/v110-login.png)
+</details>
+
+## 常见问题
+
+**登录后还报 403 或超时？** 先确认浏览器能播放同一作品，再检查网络和账号权限。快手公开分享页不使用已保存的登录信息。B 站连接异常可尝试关闭「B 站优先直连」。在「设置与说明」检查引擎更新。登录无法保证下载成功。
+
+**如何升级和校验？** 关闭旧版，将新版完整解压到新目录。用 PowerShell 运行下方命令，将结果与 [SHA256SUMS.txt](https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/SHA256SUMS.txt) 对照。
+
+```powershell
+Get-FileHash .\VideoDesk-Windows-x64.zip -Algorithm SHA256
+```
+
+<details>
+<summary>从源码运行与打包</summary>
+
+Windows x64 · Python 3.13 · PySide6
+
+```powershell
+git clone https://github.com/Yang-zc7/VideoDesk.git
+cd VideoDesk
+.\start-dev.ps1
+.\build.ps1
+```
+
+开发启动用第 3 行，制作发行包用第 4 行。输出目录为 `dist/VideoDesk/`.
 
 </details>
 
-## 使用范围与隐私
+[版本记录](docs/1.1.0更新记录.md) · [详细说明](docs/使用说明.md) · [依赖与许可](docs/技术与依赖来源.md) · [反馈问题](https://github.com/Yang-zc7/VideoDesk/issues)
 
-- 请只保存自己拥有或获准下载的内容，并遵守来源网站的使用条款。当前按单个视频处理，不批量下载合集，也不录制正在进行的直播。
-- 可用画质和解析结果取决于视频源、访问权限、网络及下载引擎。软件不读取浏览器账号，也不提供 Cookie 导入。可参考[历次平台测试](docs/测试与平台状态.md)。
-- B 站普通视频默认优先尝试 IPv4 直连。网络要求所有请求都经过代理时，请在解析前到「设置与说明」关闭「B 站优先直连」。
-- 退出前请等待队列完成。重新打开程序后，未完成的任务不会自动恢复。
-
-遇到问题时，请先看[常见问题](docs/使用说明.md)。提交反馈时请附上 Windows 版本、软件版本、复现步骤和错误提示，删去私人链接、账号信息和本机路径。
-
-## 从源码运行
-
-在 Windows 上安装 **64 位 Python 3.13**，然后在项目根目录运行以下命令。
-
-```powershell
-.\start-dev.ps1
-```
-
-也可以双击 `启动开发环境.cmd`。首次启动会创建虚拟环境并安装依赖。仓库不含工具二进制文件，准备脚本会联网下载并校验 yt-dlp、Deno、FFmpeg 和 FFprobe。版本与来源见 [dependencies.json](dependencies.json)。
-
-双击 `一键打包.cmd` 或运行 `.\build.ps1` 可准备依赖、执行测试并打包。输出目录为 `dist/VideoDesk/`。已准备好工具时可使用 `.\build.ps1 -SkipPrepare`。
-
-## 许可与致谢
-
-拾光的应用代码采用 [MIT 许可](LICENSE)。感谢 [PySide6](https://doc.qt.io/qtforpython/)、[yt-dlp](https://github.com/yt-dlp/yt-dlp)、[FFmpeg](https://ffmpeg.org/) 和 [Deno](https://deno.com/)。
-第三方工具及库分别遵循各自的许可，详见[依赖和源码说明](docs/技术与依赖来源.md)与 [licenses](licenses/)。
-
-[v1.0.8 更新记录](docs/1.0.8更新记录.md) · [构建环境](requirements-lock.txt)
-
+项目代码采用 [MIT](LICENSE) 许可。yt-dlp、FFmpeg、FFprobe、Deno 等组件遵循各自许可。请只保存有权下载的内容，遵守网站条款。反馈时请移除个人路径、账号信息和带令牌的链接。

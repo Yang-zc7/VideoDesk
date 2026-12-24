@@ -8,3 +8,5 @@ dist/
 .test-state/
 
 /bin/
+*cookies*.txt
+*Cookie*.txt

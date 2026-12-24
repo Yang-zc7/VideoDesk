@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import ctypes
 import os
+import tempfile
+from pathlib import Path
 from ctypes import wintypes
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
@@ -76,8 +78,23 @@ class Process(QObject):
         self.cancelled = False
         self.done = False
         self.deadline = 0
+        self.cookies = None
+        self.cookie_file = None
 
     def start(self, program, args, timeout=0):
+        if self.cookies:
+            try:
+                # yt-dlp writes its jar back. Never give it the user's original.
+                with tempfile.NamedTemporaryFile(prefix="vd-session-", suffix=".txt", delete=False) as f:
+                    self.cookie_file = Path(f.name)
+                    f.write(self.cookies)
+                args = ["--cookies", str(self.cookie_file), "--no-cache-dir", *args]
+            except OSError:
+                self.line.emit("ERROR: Cookie file creation failed")
+                self.finished(-1)
+                return
+            finally:
+                self.cookies = None
         self.deadline = timeout
         self.p.setProgram(str(program))
         self.p.setArguments([str(a) for a in args])
@@ -117,7 +134,23 @@ class Process(QObject):
             self.buffer = b""
         if self.job:
             self.job.close()
+        self.remove_session()
         self.ended.emit(code, self.cancelled)
+
+    def remove_session(self):
+        if self.cookie_file:
+            try:
+                self.cookie_file.unlink(missing_ok=True)
+                self.cookie_file = None
+            except OSError:
+                # A scanner may briefly hold a handle after yt-dlp exits.
+                path = self.cookie_file
+                def retry():
+                    try:
+                        path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                QTimer.singleShot(500, retry)
 
     def timeout(self):
         self.line.emit(f"处理超时（超过 {self.deadline} 秒），已停止相关子进程。")
@@ -135,3 +168,4 @@ class Process(QObject):
     def shutdown(self):
         self.cancel()
         self.p.waitForFinished(3000)
+        self.remove_session()

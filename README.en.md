@@ -1,116 +1,113 @@
-<p align="center"><img src="assets/app.png" width="72" alt=""></p>
-
+<p align="center"><img src="assets/app.png" width="84" alt="VideoDesk"></p>
 <h1 align="center">VideoDesk · 拾光视频下载器</h1>
-
-<p align="center"><a href="README.md">简体中文</a>　·　<strong>English</strong></p>
-
-<p align="center">Save video, original audio or MP3 files on Windows from Bilibili, Weibo, AcFun and other video links.</p>
-
+<p align="center">Paste a link, choose a quality and save video or audio on Windows.</p>
 <p align="center">
-  <strong><a href="https://github.com/Yang-zc7/VideoDesk/releases/latest/download/VideoDesk-Windows-x64.zip">Download for Windows x64</a></strong>
-  · <a href="https://github.com/Yang-zc7/VideoDesk/releases/latest">Release &amp; checksums</a>
-  · <a href="docs/使用说明.md">Chinese user guide</a>
-  · <a href="https://github.com/Yang-zc7/VideoDesk/issues">Report an issue</a>
+  <a href="https://github.com/Yang-zc7/VideoDesk/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/version-1.1.0-2457ee" alt="v1.1.0"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-168263" alt="MIT"></a>
 </p>
+<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
+<h3 align="center"><a href="https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/VideoDesk-Windows-x64.zip">⬇ Download VideoDesk for Windows · ZIP · 384 MiB</a></h3>
+<p align="center"><a href="#start">Tutorial</a> · <a href="#sites">Sites &amp; quality</a> · <a href="#login">Sign-in &amp; privacy</a> · <a href="https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a> · <a href="https://github.com/Yang-zc7/VideoDesk/releases">Releases</a></p>
 
+**v1.1.0** lets you pick a smaller stream or choose between frame rates at the same resolution. Batch mode handles up to 50 links. The desktop interface is in Simplified Chinese.
 
+![Choosing 720p for one video](docs/screenshots/v110-quality.png)
 
-## Which sites can I use?
+*Illustrative data. The line below the selected 720p button shows dimensions, estimated file size and required disk space.*
 
-**v1.0.8 · December 21, 2026** · Windows 11, signed out, no browser cookies. We tested [44 public links](docs/测试与平台状态.md) across 18 platforms and a direct media source. Paste a shared message or a single video URL.
+<a id="start"></a>
 
-**Top option** is the highest selectable tier across the samples. **Verified size** is the width × height measured by FFprobe. The two values may come from different videos. These are sample results, not site-wide limits.
+## First download
 
-### ✅ Full downloads with verified video and audio
+1. [Download the ZIP](https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/VideoDesk-Windows-x64.zip), choose **Extract All** and run `VideoDesk.exe`. Keep the adjacent `_internal` folder. Tested on Windows 11 x64.
+2. Click **选择目录** to choose a folder. Paste a single video page URL you have permission to save. If typing it, press Enter or click **解析链接**.
+3. Check the title and duration. Choose **完整视频** for video with sound, then **最佳可用** for automatic quality or a specific resolution. Choose **原始音频** to keep the audio track or **转换 MP3** to convert it.
+4. Click **加入下载队列** to start. Check **下载记录** for completed items. Let the queue finish before closing the app. Pending jobs do not survive a restart.
 
-| Platform (samples) | Link to paste | Top option | Verified size | Results and limits |
-| --- | --- | --- | --- | --- |
-| **Bilibili** (3) | BV or av page, or `b23.tv` | **1080p** | 1920 × 1080 | Two full files. A third, widescreen sample offered 1920 × 900 at the 1080p tier. |
-| **Tencent Video** (2) | A free `v.qq.com/x/page/…` video | **720p** | 1280 × 720 | Both offered 720p. One full file verified. VIP titles untested. |
-| **AcFun** (2) | `acfun.cn/v/ac…` video | **1080p** | 1080 × 1920 | One full portrait video. The other page returned 404. |
-| **Instagram** (3) | Public Reel or video post | **720p** | 720 × 1280 | One full Reel. The other two returned video without audio. |
-| **Niconico** (6) | `nicovideo.jp/watch/…` | **720p** | 1080 × 720 | Four offered formats. The top sample downloaded. Two required membership. |
-| **TikTok** (2) | Public `/@user/video/…` page | **576p** | 540 × 960 | The source advertised 576 × 1024. The saved video was 540p. One post was blocked. |
-| **Weibo** (3) | One public post with a single video | **1080p** | 480 × 480 | 1080p failed the stream check. A different post saved at 480p. One page contained multiple videos. |
-| **Direct file** (1) | Direct media URL such as MP4 or M4V | — | 480 × 270 | The Blender trailer listed no quality choices. The original file was saved. |
+**Need a smaller file?** Select a lower tier such as 720p and check the size estimate. On Douyin, wait for the additional quality check to finish. VideoDesk only offers source streams and never generates extra tiers by downscaling.
 
-### 🟡 Only the first three seconds of video and audio were verified
+### Save multiple links
 
-| Platform (samples) | Link to paste | Top option | Verified size | Results and limits |
-| --- | --- | --- | --- | --- |
-| **X (Twitter)** (2) | A post with video or a recorded broadcast | **4K** | 3840 × 2160 | 4K verified on a recorded broadcast. A legacy post returned HTTP 500. |
-| **Dailymotion** (2) | `dailymotion.com/video/…` | **1080p** | 1920 × 1080 | Both offered 1080p. One excerpt was checked. |
-| **Twitch** (2) | `twitch.tv/videos/…` recording | **1080p** | 1920 × 1080 | Both recordings offered 1080p. One excerpt was checked. Live streams are unsupported. |
-
-### ⚠️ No usable formats in this run
-
-| Platform (samples) | Link to paste | What happened |
-| --- | --- | --- |
-| **YouTube** (3) | A single `youtube.com/watch?v=…` page | All three required sign-in. An earlier 360p download could not be reproduced. |
-| **Douyin** (2) | `douyin.com/video/…` post | Both required a fresh visitor cookie. |
-| **Xiaohongshu (RedNote)** (1) | A public video note under `/explore/…` | No video formats were returned for this post. |
-| **Xigua Video** (1) | Individual `ixigua.com/…` video | The extractor required cookies. |
-| **Kuaishou** (2) | A `/short-video/…` post | One timeout and one unsupported URL. No dedicated extractor is bundled. |
-| **Youku** (3) | A `v.youku.com/v_show/…` page | One request timed out. Two returned playback restriction error −6004. |
-| **Vimeo** (2) | `vimeo.com/VIDEO_ID` | Both samples required sign-in. |
-| **Facebook** (2) | A public `/videos/…` or `video.php` link | One video was unavailable. The other required an account. |
-
-A dash indicates that no tier was advertised. Respect sign-in, payment, regional and DRM restrictions.
-
-## Interface preview
-
-![VideoDesk home screen with the link field, three output modes and the download queue](docs/screenshots/home.png)
-
-## Quick start
-
-The app interface is in Simplified Chinese. The labels below match the buttons in the screenshot.
-
-1. Download **VideoDesk-Windows-x64.zip** and extract the entire archive. Keep the `_internal` folder next to `VideoDesk.exe`, then double-click the executable. The package includes Python and FFmpeg.
-2. Paste a video URL or a message containing a link. Click **解析链接** (Parse link). If the message contains multiple links, select one at a time.
-3. Choose a mode and quality, check **保存到** (Save to), then click **加入下载队列** (Add to queue). When the task finishes, click **打开所在文件夹** (Open containing folder).
-
-Requires 64-bit Windows 10 version 1809 or later, or Windows 11. Tested on Windows 11. Windows 10 has yet to be tested on a physical machine. GitHub’s **Source code** archives are for developers.
-
-## Quality, audio and the queue
-
-| Goal | What to choose |
-| --- | --- |
-| Save video with sound | Select **完整视频** (Video). **最佳可用** (Best available) shows the expected size and reports the measured size after download. A manual resolution must match the output. 2K and 4K appear only when the source offers them. |
-| Save audio only | Select **原始音频** (Original audio) to keep the source codec, or **转换 MP3** (Convert to MP3) for wider player compatibility. |
-| Check disk space | Compare estimated file size, space needed for merging or conversion, and free disk space. **暂时未知** means an estimate is unavailable. |
-| Queue several videos | Add links one at a time. VideoDesk processes them in order and checks the output tracks. It does not verify every frame. |
+Click **批量粘贴** and paste one URL per line. Check the valid, duplicate and invalid counts. Choose a mode and folder, then click **逐条解析并排队**. **Successful items start downloading automatically.** Batch video uses the best available quality. To select a specific resolution, add each link individually.
 
 <details>
-<summary>Preview quality selection and disk estimates with sample data</summary>
+<summary>Batch example · three lines, one duplicate</summary>
 
-![Best available selected with estimated 4K dimensions, estimated file size and required disk space](docs/screenshots/quality.png)
+![Batch](docs/screenshots/v110-batch.png)
+</details>
+
+<a id="sites"></a>
+
+## Which sites worked?
+
+**Try public links before signing in.** On December 24, 2026, signed-out tests found multiple tiers on 10 platforms, one tier on two and no formats on six. Direct media is listed separately.
+
+We checked three Kuaishou clips and one sample per other source. Numbers indicate p tiers. A dash means no usable tier was returned. These are sample metadata results, not site limits or verified downloads at every resolution. Access, location and the individual post can change the result.
+
+| Site | URL pattern | Tiers | Observations |
+|---|---|---|---|
+| **Douyin** | `video/… · jingxuan?modal_id=… · v.douyin.com` | 1080 / 720 / 576 | More options load in the background. The 540P stream measured 1024 × 576 |
+| **Kuaishou** | `kuaishou.com/short-video/… · v.kuaishou.com` | 1080 / 720 | Public share page. Two of three clips offered only 720p |
+| **Bilibili** | `bilibili.com/video/BV… · av… · b23.tv` | 1080 / 720 / 480 / 360 | Check pixel dimensions for widescreen clips |
+| **AcFun** | `acfun.cn/v/ac…` | 1080 / 720 / 540 / 360 | Approx. 30 and 60 fps at 1080p and 720p |
+| **Instagram** | `instagram.com/reel/…` | 720 / 504 / 322 / 240 | Short edge for portrait video. Some posts lack audio |
+| **Niconico** | `nicovideo.jp/watch/…` | 720 / 480 / 360 / 144 | Some videos require membership |
+| **Twitch** | `twitch.tv/videos/…` | 1080 / 720 / 480 / 360 / 160 | Two frame rates at 720p on the replay |
+| **Dailymotion** | `dailymotion.com/video/…` | 1080 / 720 / 480 / 288 | Lowest option was 288p |
+| **X** | `x.com/…/status/…` | 4K / 1080 / 720 / 480 | One public post offered 4K |
+| **Weibo** | `weibo.com/…` | 480 / 360 | Use a post with one video |
+| **Tencent Video** | `v.qq.com/x/page/…` | 720 | All eight URLs for the free clip were 1280 × 720 |
+| **TikTok** | `tiktok.com/@…/video/…` | 576 | Listed as 576 × 1024. An earlier file measured 540 × 960 |
+| **YouTube** | `youtube.com/watch?v=… · Shorts · youtu.be` | — | Verification required. Only the sign-in page was tested |
+| **Facebook** | `facebook.com/…/videos/…` | — | Sign-in or access may be required |
+| **Vimeo** | `vimeo.com/…` | — | Verification or access required |
+| **Xigua** | `ixigua.com/…` | — | Verification required |
+| **RedNote** | `xiaohongshu.com/explore/…` | — | No video formats returned for the post |
+| **Youku** | `v.youku.com/v_show/…` | — | Playback restricted |
+| **Direct media** | `MP4 · M4V` | Auto | No menu of formats. Keep the source dimensions |
+
+<a id="login"></a>
+
+## Sign-in and privacy
+
+- If challenged, open **登录状态**, select **登录** for the site, verify the domain and sign in in the separate window. Click **确认使用** to confirm. VideoDesk does not automatically read your regular browser profile.
+- Sessions are separate by site and normally end on exit. **记住登录** saves that site's cookies using Windows DPAPI for the current user. Click **清除** to remove them. Sites may still expire sessions.
+- **导入文件** accepts your own single-site Netscape cookie file in UTF-8 up to 2 MB. **Never share this file.**
+- With **复制后自动解析** enabled, switching back to the app can send a newly copied matching URL to its site. Turn this off under **设置与说明** if preferred.
+
+<details>
+<summary>View site-specific sign-in controls</summary>
+
+![Login](docs/screenshots/v110-login.png)
+</details>
+
+## Troubleshooting
+
+**Still seeing 403 or a timeout?** Check playback in your browser, network access and account permissions. Kuaishou's public share route ignores saved sessions. For Bilibili, try disabling **B 站优先直连**. Check for engine updates in **设置与说明**. Sign-in cannot guarantee a download.
+
+**Upgrading or checking integrity?** Close the old version and extract into a fresh folder. Run this in PowerShell from the download folder and compare the result with [SHA256SUMS.txt](https://github.com/Yang-zc7/VideoDesk/releases/download/v1.1.0/SHA256SUMS.txt).
+
+```powershell
+Get-FileHash .\VideoDesk-Windows-x64.zip -Algorithm SHA256
+```
+
+<details>
+<summary>Run from source and build</summary>
+
+Windows x64 · Python 3.13 · PySide6
+
+```powershell
+git clone https://github.com/Yang-zc7/VideoDesk.git
+cd VideoDesk
+.\start-dev.ps1
+.\build.ps1
+```
+
+Use line 3 for development and line 4 for packaging. Build output goes to `dist/VideoDesk/`.
 
 </details>
 
-## Limits and privacy
+[Release notes](https://github.com/Yang-zc7/VideoDesk/releases/tag/v1.1.0) · [Dependencies and licenses (Chinese)](docs/技术与依赖来源.md) · [Report an issue](https://github.com/Yang-zc7/VideoDesk/issues)
 
-- Save only content you own or have permission to download. Follow the source website’s terms. VideoDesk handles individual videos and does not download entire playlists or record live broadcasts.
-- Available formats depend on the source, your access rights, network conditions and the download engine. VideoDesk does not read browser accounts or offer cookie import. See the [platform test history in Chinese](docs/测试与平台状态.md).
-- For ordinary Bilibili videos, VideoDesk tries a direct IPv4 connection first. If all traffic must use a proxy, open **设置与说明** (Settings and help) and turn off **B 站优先直连** (Prefer direct connections for Bilibili) before parsing a link.
-- Let the queue finish before closing the app. Unfinished tasks do not resume automatically when you reopen it.
-
-When [reporting an issue](https://github.com/Yang-zc7/VideoDesk/issues), include your Windows and VideoDesk versions, the steps to reproduce the problem and the error message. Remove private URLs, account details and local file paths.
-
-## Run from source
-
-Install **64-bit Python 3.13** on Windows. From the project root, run the following in PowerShell.
-
-```powershell
-.\start-dev.ps1
-```
-
-You can also double-click `启动开发环境.cmd`. The first launch creates a virtual environment and installs the Python dependencies. The setup script downloads and verifies yt-dlp, Deno, FFmpeg and FFprobe. See [dependencies.json](dependencies.json) for versions and sources.
-
-Run `.\build.ps1` or double-click `一键打包.cmd` to prepare dependencies, run the tests and package the app in `dist/VideoDesk/`. If you have already prepared the tools, run `.\build.ps1 -SkipPrepare`.
-
-## License and credits
-
-VideoDesk’s application code is available under the [MIT License](LICENSE). Built with [PySide6](https://doc.qt.io/qtforpython/), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) and [Deno](https://deno.com/).
-Third-party tools and libraries retain their own licenses. See [licenses](licenses/) and the [dependency notes in Chinese](docs/技术与依赖来源.md).
-
-[v1.0.8 release notes in Chinese](docs/1.0.8更新记录.md) · [Build environment](requirements-lock.txt)
+Project code is [MIT licensed](LICENSE). Bundled tools including yt-dlp, FFmpeg, FFprobe and Deno retain their own licenses. Save only content you have permission to download and follow site terms. Remove private paths, account details and signed URLs from reports.
